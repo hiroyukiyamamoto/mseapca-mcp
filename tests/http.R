@@ -23,11 +23,13 @@ run_http_test <- function() {
   # Official MCP client performs initialization, tools/list and tools/call.
   tools <- mcptools::mcp_tools(config)
   names(tools) <- vapply(tools, function(t) t@name, character(1))
-  stopifnot(length(tools)==9L,!any(grepl("execute|eval|shell",names(tools))))
+  stopifnot(length(tools)==10L,!any(grepl("execute|eval|shell",names(tools))))
   decode<-function(r){if(inherits(r,"ellmer::ContentToolResult"))r<-r@value;if(is.character(r))r<-jsonlite::fromJSON(r,simplifyVector=FALSE);r}
   call<-function(name,args=list())decode(do.call(tools[[name]],args))
   stopifnot(call("catalog_info")$ok,call("search_sets",list(query="glucose"))$ok,
     call("lookup_metabolites",list(query="glucose"))$ok)
+  alanine <- call("search_sets_by_metabolite",list(query="Alanine",source="ImmuneCellMetabolomics",limit=2L))
+  stopifnot(alanine$ok,alanine$total==7L,alanine$returned==2L,alanine$truncated)
   demo<-call("demo_data")
   stopifnot(demo$ok,call("get_sets",list(set_ids=demo$set_ids[1:2]))$ok)
   result<-call("analyze_ora",list(significant=demo$significant,detected=demo$detected,set_ids=demo$set_ids))
@@ -42,6 +44,6 @@ run_http_test <- function() {
   stopifnot(call("analyze_msea",list(x=x,metabolite_ids=as.list(letters[1:8]),y=as.list(1:10),custom_sets=sets,maxiter=10L))$ok)
   stopifnot(call("analyze_ssea",list(samples=list(samples=list(list(name="s1",members=list("a","d")))),detected=as.list(letters[1:8]),custom_sets=sets))$ok)
   stopifnot(!call("analyze_ora",list(significant=list("C00031"),detected=list("C00031"),custom_sets=sets))$ok)
-  cat("Official HTTP MCP client: initialization, nine tools, all analyses, precision and invalid inputs passed.\n")
+  cat("Official HTTP MCP client: initialization, ten tools, all analyses, precision and invalid inputs passed.\n")
 }
 run_http_test()

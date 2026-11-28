@@ -46,6 +46,11 @@ get_sets <- function(set_ids,identifier="name",max_members=100L)safe_result({
       member_count=length(ids),members=as.list(head(ids,max_members)),truncated=length(ids)>max_members)
   })))
 })
+metabolite_matches <- function(m,query,exact) {
+  fields <- c("id","name","hmdb_id","chebi_id","inchikey","pubchem_cid")
+  values <- tolower(as.character(unlist(m[intersect(names(m),fields)],use.names=FALSE)))
+  if(exact) any(values==query) else any(grepl(query,values,fixed=TRUE))
+}
 lookup_metabolites <- function(query,exact=TRUE,limit=25L)safe_result({
   query<-tolower(scalar_text(query,"query"))
   if(restricted_id(query))fail("Excluded identifier")
@@ -53,13 +58,60 @@ lookup_metabolites <- function(query,exact=TRUE,limit=25L)safe_result({
   limit<-scalar_integer(limit,"limit",1L,100L)
   found<-list();seen<-character()
   for(p in database())for(m in p$metabolites) {
-    values<-tolower(as.character(unlist(m[intersect(names(m),c("id","name","hmdb_id","chebi_id","inchikey","pubchem_cid"))],use.names=FALSE)))
-    match<-if(exact)any(values==query)else any(grepl(query,values,fixed=TRUE))
+    match<-metabolite_matches(m,query,exact)
     key<-paste(m$id,m$name,m$inchikey,sep="|")
     if(match&&!key %in% seen) {seen<-c(seen,key);found[[length(found)+1L]]<-list(metabolite=m,example_set=p$id,source=p$source_db)}
   }
   list(query=query,exact=exact,total_candidates=length(found),results=unname(head(found,limit)),truncated=length(found)>limit,
     matching="Case-insensitive literal matching only; no synonym, cross-species or structure equivalence is inferred.")
+})
+search_sets_by_metabolite <- function(query,source="",studies_only=FALSE,limit=25L,offset=0L)safe_result({
+  query <- tolower(scalar_text(query,"query"))
+  if(restricted_id(query)) fail("Excluded identifier")
+  source <- scalar_text(source,"source",empty=TRUE)
+  if(nzchar(source)&&!source %in% names(source_manifest()$source_counts)) fail("Unknown or excluded source")
+  if(!is.logical(studies_only)||length(studies_only)!=1L||is.na(studies_only)) fail("studies_only must be boolean")
+  limit <- scalar_integer(limit,"limit",1L,100L)
+  offset <- scalar_integer(offset,"offset",0L,10000L)
+  study_sources <- c("ImmuneCellMetabolomics","integMET","ILDMDB","MACdb","ProMENDA","MetSigDis")
+  sets <- Filter(function(p)(!nzchar(source)||p$source_db==source)&&
+    (!studies_only||p$source_db %in% study_sources),database())
+  matches <- lapply(sets,function(p)Filter(function(m)metabolite_matches(m,query,TRUE),p$metabolites))
+  found <- which(lengths(matches)>0L)
+  selected <- head(found[seq_along(found)>offset],limit)
+  results <- lapply(selected,function(i){
+    p <- sets[[i]]
+    study_id <- regmatches(p$id,regexpr("^(IMMUNE_)?(ST|MTBLS)[0-9]+(?=_)",p$id,perl=TRUE))
+    study_id <- if(length(study_id)) sub("^IMMUNE_","",study_id) else NULL
+    urls <- regmatches(p$description,gregexpr("https?://[^[:space:]<>]+",p$description))[[1L]]
+    doi <- regmatches(p$description,gregexpr("(?<=DOI: )10\\.[0-9]+/[^[:space:](),]+",p$description,perl=TRUE))[[1L]]
+    if(length(doi)) urls <- c(urls,paste0("https://doi.org/",doi))
+    if(p$source_db=="integMET"&&!is.null(study_id)) urls <- c(urls,paste0("https://www.ebi.ac.uk/metabolights/",study_id))
+    direction <- NULL
+    if(p$source_db %in% c("ImmuneCellMetabolomics","ILDMDB","ProMENDA")) {
+      if(endsWith(p$id,"_UP")) direction <- "up"
+      if(endsWith(p$id,"_DOWN")) direction <- "down"
+    }
+    members <- lapply(matches[[i]],function(m){
+      reported_direction <- direction
+      reported_ratio <- NULL
+      if(p$source_db=="integMET"&&!is.null(m$formula)) {
+        if(startsWith(m$formula,"Direction:up, Ratio:")) reported_direction <- "up"
+        if(startsWith(m$formula,"Direction:down, Ratio:")) reported_direction <- "down"
+        if(grepl("^(Direction:(up|down), )?Ratio:",m$formula)) {
+          ratio <- suppressWarnings(as.numeric(sub("^.*Ratio:","",m$formula)))
+          if(is.finite(ratio)) reported_ratio <- ratio
+        }
+      }
+      list(metabolite=m,direction=reported_direction,reported_ratio=reported_ratio,
+        fold_change=m$fold_change,fdr=m$fdr)
+    })
+    list(id=p$id,name=p$name,source=p$source_db,organism=p$organism,category=p$category,
+      description=p$description,study_id=study_id,study_urls=as.list(unique(urls)),matches=unname(members))
+  })
+  list(query=query,source=source,studies_only=studies_only,total=length(found),offset=offset,
+    returned=length(results),truncated=offset+length(results)<length(found),results=unname(results),
+    matching="Exact case-insensitive catalog membership; no synonym or identifier conversion. Each row is a set, which can represent a comparison, a curated signature or a pathway.")
 })
 analysis_sets <- function(set_ids,custom_sets,identifier) {
   normalize_ids(character(),identifier)

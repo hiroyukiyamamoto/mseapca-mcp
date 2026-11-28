@@ -1,6 +1,6 @@
 # MCP input and output specification
 
-All nine tools return JSON text in an MCP text content block. Decode the text once. Success has `ok:true`, `schema_version`, `warnings`; errors have `ok:false`, `error.code`, `error.message`, `warnings`. Worker timeouts have code `computation_timeout`. Invalid scientific inputs return structured errors; malformed MCP/schema requests may instead return protocol errors from mcptools.
+All ten tools return JSON text in an MCP text content block. Decode the text once. Success has `ok:true`, `schema_version`, `warnings`; errors have `ok:false`, `error.code`, `error.message`, `warnings`. Worker timeouts have code `computation_timeout`. Invalid scientific inputs return structured errors; malformed MCP/schema requests may instead return protocol errors from mcptools.
 
 ## Database tools
 
@@ -8,6 +8,7 @@ All nine tools return JSON text in an MCP text content block. Decode the text on
 - `search_sets(query="",source="",organism="",limit=25,offset=0)`: literal case-insensitive text search; optional exact source, organism substring; limit 1-100, offset 0-10000. Returns total, returned, offset, truncated and metadata.
 - `get_sets(set_ids,identifier="name",max_members=100)`: 1-50 unique IDs, member limit 1-500 per set. Returns source metadata and truncation. Returned previews are not used internally to truncate analyses.
 - `lookup_metabolites(query,exact=TRUE,limit=25)`: literal lookup of retained names/identifiers. No inferred synonyms. Up to 100 results.
+- `search_sets_by_metabolite(query,source="",studies_only=FALSE,limit=25,offset=0)`: exact case-insensitive name or retained identifier across the snapshot. Optional exact source and study/signature filter. Limit 1-100, offset 0-10000. Returns one row per matching set in catalog order and all matching member records in that set. The name and description retain available comparison, disease and cell information. Study accessions and links are included where available. Direction comes from signed set labels or an explicit member annotation. The integMET ratio is reported as supplied. Fold change and FDR are null when absent at member level, including in the current immune snapshot. Contrast-level selection thresholds remain in the description. With `studies_only=TRUE`, Reactome, PathBank and WikiPathways are excluded. Curated signatures can aggregate multiple experiments.
 - `demo_data(dataset="fasting")`: real 10-by-282 fasting matrix, PC1 response, significant/detected identifiers and selected set IDs. Membership option returns an explicitly synthetic selection from real Reactome members.
 
 ## Common analysis fields

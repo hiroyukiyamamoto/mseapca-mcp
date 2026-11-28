@@ -9,7 +9,7 @@ Hosted MCP: https://mseapca-mcp-121643671058.asia-northeast1.run.app/mcp — **f
 
 ## What is included
 
-Nine tools: `catalog_info`, `search_sets`, `get_sets`, `lookup_metabolites`, `demo_data`, `analyze_ora`, `analyze_range`, `analyze_msea`, `analyze_ssea`.
+Ten tools: `catalog_info`, `search_sets`, `get_sets`, `lookup_metabolites`, `search_sets_by_metabolite`, `demo_data`, `analyze_ora`, `analyze_range`, `analyze_msea`, `analyze_ssea`.
 
 - Five official ORA background modes, four uncertainty-range modes, quantitative MSEA and presence-list SSEA.
 - A filtered snapshot of the requested `AI/apps/mseapca-db-web` database: **5,324 sets, nine sources**.
@@ -49,6 +49,11 @@ This follows the [official Claude Code HTTP syntax](https://code.claude.com/docs
 2. Choose at least two set IDs and a single identifier namespace. `get_sets` previews members (truncation is explicit).
 3. Call `analyze_ora` with significant IDs, the measured background, and `set_ids`. For a reproducible example, use `demo_data()` and pass its significant, detected, set_ids and identifier.
 4. Use `analyze_msea` for a quantitative samples-by-metabolites matrix and response; use `analyze_ssea` for sample presence lists.
+
+To find studies and curated signatures containing alanine, call
+`search_sets_by_metabolite(query="Alanine", studies_only=TRUE)` and page using
+`offset` until `truncated` is false. Each result represents one set, so several
+results can belong to the same study. See the [API](docs/api.md) for evidence fields.
 
 Matching is literal: names are case-folded; other identifiers are uppercased. There is no synonym, species or identifier conversion. Custom sets use `{"sets":[{"name":"A","members":["a","b"]},...]}`. Do not mix namespaces.
 

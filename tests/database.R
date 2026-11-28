@@ -26,3 +26,24 @@ down_counts <- setNames(vapply(down$results,function(r)r$overlap_count,integer(1
 stopifnot(up_counts[[ids[[1]]]]==3L,up_counts[[ids[[2]]]]==0L,
   down_counts[[ids[[1]]]]==0L,down_counts[[ids[[2]]]]==2L)
 cat("Immune set retrieval and separate UP/DOWN ORA passed.\n")
+
+alanine <- search_sets_by_metabolite(" Alanine ",limit=100L)
+stopifnot(alanine$ok,alanine$total==52L,alanine$returned==52L,!alanine$truncated,
+  !anyDuplicated(vapply(alanine$results,function(r)r$id,character(1))))
+studies <- search_sets_by_metabolite("Alanine",studies_only=TRUE,limit=100L)
+stopifnot(studies$ok,studies$total==35L)
+page <- run_bounded_analysis("search_sets_by_metabolite",
+  list(query="ALANINE",source="ImmuneCellMetabolomics",limit=2L,offset=5L))
+stopifnot(page$ok,page$total==7L,page$returned==2L,!page$truncated,
+  page$results[[1]]$study_id=="ST002322",page$results[[1]]$matches[[1]]$direction=="up",
+  page$results[[2]]$study_id=="MTBLS1140",page$results[[2]]$matches[[1]]$direction=="down",
+  length(page$results[[2]]$study_urls)==1L,is.null(page$results[[2]]$matches[[1]]$fdr))
+stopifnot(search_sets_by_metabolite("HMDB0000161",source="WikiPathways")$total==14L,
+  search_sets_by_metabolite("Alanine",source="ImmuneCellMetabolomics",offset=7L)$returned==0L,
+  !search_sets_by_metabolite("C00031")$ok,!search_sets_by_metabolite("Alanine",source="KEGG")$ok)
+cat("Metabolite membership search, study metadata, pagination and worker dispatch passed.\n")
+
+integmet <- search_sets_by_metabolite("CHEBI:16977",source="integMET")
+stopifnot(integmet$ok,integmet$total==12L,
+  all(vapply(integmet$results,function(r)length(r$study_urls)>0L,logical(1))),
+  any(vapply(integmet$results,function(r)is.numeric(r$matches[[1]]$reported_ratio),logical(1))))
