@@ -22,7 +22,7 @@ def call(name, arguments):
     return decoded
 
 catalog = call('catalog_info', {})['database']
-assert catalog['retained_records'] == 5324
+assert catalog['retained_records'] == sum(catalog['source_counts'].values())
 assert catalog['source_counts']['ImmuneCellMetabolomics'] == 583
 found = call('search_sets', {'source':'ImmuneCellMetabolomics', 'limit':2})
 assert found['total'] == 583
@@ -41,7 +41,7 @@ for direction, significant in [('UP',up), ('DOWN',down)]:
     assert overlaps[ids[0]] == (3 if direction == 'UP' else 0), overlaps
     assert overlaps[ids[1]] == (2 if direction == 'DOWN' else 0), overlaps
     results[direction] = result
-report = dict(endpoint=endpoint, catalog_sets=5324, immune_sets=583,
+report = dict(endpoint=endpoint, catalog_sets=catalog['retained_records'], immune_sets=583,
     note='Test background is the union of these two sets, not a real measured experiment background.', ora=results)
 Path('test-results').mkdir(exist_ok=True)
 Path('test-results/immune-http.json').write_text(json.dumps(report, indent=2), encoding='utf8')

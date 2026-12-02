@@ -9,7 +9,7 @@ The immutable normalized snapshot is `data/catalog.json.gz`; `data/manifest.json
 | Reactome | 1,731 | Data CC0: https://reactome.org/license |
 | WikiPathways | 599 | Content CC0: https://sandbox.wikipathways.org/terms.html |
 | PathBank | 870 | Noncommercial terms; commercial permission required: https://pathbank.org/about/ |
-| integMET | 932 | No general redistribution/commercial license verified in this audit |
+| integMET | 2,115 | No general redistribution/commercial license verified in this audit |
 | ILDMDB | 60 | No general redistribution/commercial license verified in this audit |
 | MACdb | 17 | No general redistribution/commercial license verified in this audit |
 | ProMENDA | 514 | No general redistribution/commercial license verified in this audit |
@@ -33,3 +33,22 @@ Source feature names are used without inferred IDs or species. Independent sourc
 and original-study terms apply; this addition grants no new redistribution rights.
 Rebuilding the eight-source base removes immune sets until the Python importer
 is run again. This snapshot does not contain original quantitative matrices.
+
+## integMET DiffProf update
+
+Release 1.0.2 publishes 2,136 DiffProf IDs. The prior snapshot already contained
+433 of them alongside 499 legacy iDMET sets. This update appends 1,183 new sets
+from the [official DiffProf API](https://integmet.org/api/diffprof) and keeps the
+existing records. The catalog now contains 6,507 sets in total.
+
+The API exposes a `topHits` list. For 542 added profiles it yields fewer usable
+members than the reported significant-feature count. Another 520 profile IDs
+have no usable public hit and are omitted. Study and metabolite labels come
+from the official exports. The manifest records export URLs and SHA-256 hashes.
+
+To reproduce the update from the original catalog, download the three exports
+listed in `data/manifest.json`, then run:
+
+```sh
+python scripts/import-integmet.py --profiles diffprof.json --studies studies.json --metabolites metabolites.json --release 1.0.2 data
+```

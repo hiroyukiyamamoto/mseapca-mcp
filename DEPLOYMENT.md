@@ -121,3 +121,12 @@ Verify anonymous403 afterward. Do not lift the shared spend cap to keep the serv
 - Reproduce: `python scripts/check-immune-http.py`; report in ignored
   `test-results/immune-http.json`. Local database audit/ORA and site checks passed.
 - Existing nine MCP tools remain unchanged; no combined CMap search was added.
+
+## integMET DiffProf update (2026-12-02 JST)
+
+- Cloud Build `f486cdfa-7b25-465d-921d-7d91110dbc99` built and tested the MCP
+  snapshot on the previous production image. The MCP revision
+  `mseapca-mcp-00004-vez` serves the 6,507-set catalog.
+- The revision was verified through its tag before switching traffic. The
+  production URL also passed the existing immune-set and ORA checks.
+- The previous MCP revision `mseapca-mcp-00003-5cq` remains available for rollback.

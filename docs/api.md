@@ -4,7 +4,7 @@ All ten tools return JSON text in an MCP text content block. Decode the text onc
 
 ## Database tools
 
-- `catalog_info()`: snapshot provenance, 5,324 sets and nine source counts.
+- `catalog_info()`: snapshot provenance, 6,507 sets and nine source counts.
 - `search_sets(query="",source="",organism="",limit=25,offset=0)`: literal case-insensitive text search; optional exact source, organism substring; limit 1-100, offset 0-10000. Returns total, returned, offset, truncated and metadata.
 - `get_sets(set_ids,identifier="name",max_members=100)`: 1-50 unique IDs, member limit 1-500 per set. Returns source metadata and truncation. Returned previews are not used internally to truncate analyses.
 - `lookup_metabolites(query,exact=TRUE,limit=25)`: literal lookup of retained names/identifiers. No inferred synonyms. Up to 100 results.

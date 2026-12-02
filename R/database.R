@@ -86,7 +86,9 @@ search_sets_by_metabolite <- function(query,source="",studies_only=FALSE,limit=2
     urls <- regmatches(p$description,gregexpr("https?://[^[:space:]<>]+",p$description))[[1L]]
     doi <- regmatches(p$description,gregexpr("(?<=DOI: )10\\.[0-9]+/[^[:space:](),]+",p$description,perl=TRUE))[[1L]]
     if(length(doi)) urls <- c(urls,paste0("https://doi.org/",doi))
-    if(p$source_db=="integMET"&&!is.null(study_id)) urls <- c(urls,paste0("https://www.ebi.ac.uk/metabolights/",study_id))
+    if(p$source_db=="integMET"&&!is.null(study_id)&&startsWith(study_id,"MTBLS")) {
+      urls <- c(urls,paste0("https://www.ebi.ac.uk/metabolights/",study_id))
+    }
     direction <- NULL
     if(p$source_db %in% c("ImmuneCellMetabolomics","ILDMDB","ProMENDA")) {
       if(endsWith(p$id,"_UP")) direction <- "up"

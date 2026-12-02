@@ -5,7 +5,7 @@
   "upstream_path": "apps/mseapca-db-web/seed_data/default_pathways.json",
   "upstream_blob": "e51a166b71647a1bcdaf9c3ac0a3e9e393620c24",
   "input_records": 5046,
-  "retained_records": 5324,
+  "retained_records": 6507,
   "source_counts": {
     "ILDMDB": 60,
     "ImmuneCellMetabolomics": 583,
@@ -15,7 +15,7 @@
     "ProMENDA": 514,
     "Reactome": 1731,
     "WikiPathways": 599,
-    "integMET": 932
+    "integMET": 2115
   },
   "excluded": {
     "source": 305,
@@ -25,7 +25,7 @@
   "removed_cross_references": 75117,
   "policy": "Exclude KEGG-origin sets, restricted metadata, all KEGG cross-references and primary compound IDs. No built-in mseapca pathway data or upstream fallback exports are used.",
   "license_note": "Database sources retain their own terms. Non-KEGG does not imply unrestricted commercial use; see DATA_SOURCES.md.",
-  "catalog_sha256": "c8619487effb0ee06b19fd1fdef00691983526cddcbe5feb8820e471636d3963",
+  "catalog_sha256": "df0a5270d543547d7fd3ed6fef48a746e467b41a4fa0da569be75fe59d148420",
   "immune_profiles": {
     "source_path": "apps/immune-cell-metabolomics-web/catalog-data/immune-search/all-feature-changes.sqlite.gz",
     "input_sha256": "43b6e255753cd5cd949c9bd3211e57c94cedd64e77661aa2f375b776e827080c",
@@ -39,5 +39,28 @@
     },
     "web_catalog_sha256": "830b16aac0ffe708c1ea5eb6736231f9fc1dc5a8ff59e23ab913a595eb761f25",
     "web_catalog_path": "apps/mseapca-db-web-no-kegg/seed_data/catalog.json.gz"
+  },
+  "integmet_diffprof": {
+    "release": "1.0.2",
+    "inputs": {
+      "profiles": {
+        "url": "https://integmet.org/api/diffprof",
+        "sha256": "c600ff73e583385bd0fa34785a90f56d35295cd7485171b1eda8fe6dee22d699"
+      },
+      "studies": {
+        "url": "https://integmet.org/api/studies",
+        "sha256": "8456759473e5f31acd8dd582d8d2e1b3f727773b551b0de26637494444fbce5b"
+      },
+      "metabolites": {
+        "url": "https://integmet.org/api/metabolites",
+        "sha256": "731afc52769665cd6b2e2574e2d28998143d91702a273cccac668c695e56b7d9"
+      }
+    },
+    "profiles_reported": 2136,
+    "profiles_already_present": 433,
+    "profiles_added": 1183,
+    "profiles_skipped_no_usable_public_hits": 520,
+    "profiles_added_with_partial_membership": 542,
+    "membership": "Public topHits only; direction and ratio where reported. Missing names use the reported chemical identifier."
   }
 }

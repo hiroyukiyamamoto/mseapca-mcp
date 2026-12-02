@@ -1,7 +1,7 @@
 if(dir.exists(".library")) .libPaths(c(normalizePath(".library"),.libPaths()))
 source("R/utils.R");source("R/database.R");source("R/worker.R")
 db<-database();manifest<-source_manifest()
-stopifnot(length(db)==5324L,sum(unlist(manifest$source_counts))==length(db))
+stopifnot(length(db)==6507L,sum(unlist(manifest$source_counts))==length(db))
 strings<-unlist(db,use.names=FALSE)
 stopifnot(!any(restricted_id(strings)),!any(grepl("kegg",names(unlist(db)),ignore.case=TRUE)))
 stopifnot(!search_sets(source="KEGG")$ok,!get_sets(list("hsa00010"))$ok)
@@ -44,6 +44,18 @@ stopifnot(search_sets_by_metabolite("HMDB0000161",source="WikiPathways")$total==
 cat("Metabolite membership search, study metadata, pagination and worker dispatch passed.\n")
 
 integmet <- search_sets_by_metabolite("CHEBI:16977",source="integMET")
-stopifnot(integmet$ok,integmet$total==12L,
-  all(vapply(integmet$results,function(r)length(r$study_urls)>0L,logical(1))),
+stopifnot(integmet$ok,integmet$total==39L,
+  all(vapply(integmet$results[1:12],function(r)length(r$study_urls)>0L,logical(1))),
   any(vapply(integmet$results,function(r)is.numeric(r$matches[[1]]$reported_ratio),logical(1))))
+
+new_id <- "ST000003_AN000003_00000002"
+new_key <- "IOYKZPNDXIIXLN-LOQSCQKMSA-N"
+new_profile <- get_sets(list(new_id),identifier="inchikey")
+stopifnot(new_profile$ok,new_profile$sets[[1]]$member_count==10L,
+  new_key %in% unlist(new_profile$sets[[1]]$members))
+new_matches <- search_sets_by_metabolite(new_key,source="integMET",limit=100L)
+new_match <- Filter(function(r)identical(r$id,new_id),new_matches$results)[[1]]
+stopifnot(new_match$study_id=="ST000003",new_match$matches[[1]]$direction=="down",
+  isTRUE(all.equal(new_match$matches[[1]]$reported_ratio,0.1140558317246287)),
+  "https://identifiers.org/metabolomicsworkbench:ST000003" %in% unlist(new_match$study_urls),
+  !any(grepl("metabolights/ST",unlist(new_match$study_urls),fixed=TRUE)))

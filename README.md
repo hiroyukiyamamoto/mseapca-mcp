@@ -12,7 +12,7 @@ Hosted MCP: https://mseapca-mcp-121643671058.asia-northeast1.run.app/mcp — **f
 Ten tools: `catalog_info`, `search_sets`, `get_sets`, `lookup_metabolites`, `search_sets_by_metabolite`, `demo_data`, `analyze_ora`, `analyze_range`, `analyze_msea`, `analyze_ssea`.
 
 - Five official ORA background modes, four uncertainty-range modes, quantitative MSEA and presence-list SSEA.
-- A filtered snapshot of the requested `AI/apps/mseapca-db-web` database: **5,324 sets, nine sources**.
+- A filtered snapshot with **6,507 sets from nine sources**, including 1,183 additional integMET DiffProfs from release 1.0.2.
 - KEGG-origin sets, cross-reference fields and compound identifiers are excluded. Built-in mseapca pathway datasets are never loaded. See [DATA_SOURCES.md](DATA_SOURCES.md).
 - The default demo is the full real `loadings::fasting` metabolome (10 samples, 282 metabolites), with explicitly exploratory cross-species ORA. No invented experimental measurements.
 - Website uses the same minimal sage/white design as loadings MCP.
